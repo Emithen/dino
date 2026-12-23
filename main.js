@@ -1,3 +1,4 @@
+const GROUND = 200;
 const GRAVITY_FORCE = 0.4;
 const JUMP_FORCE = -10;
 const CACTUS_VELOCITY = 5;
@@ -13,10 +14,36 @@ canvas.height = window.innerHeight - 100;
 // 공룡(플레이어) 객체 선언 - 상태 변수
 var dino = {
     x: 10,
-    y: 200,
+    y: GROUND,
     width: 50,
     height: 50,
     velocity: 0,
+    isJumping: false,
+
+    jump() {
+        if (this.isJumping) return;
+        this.isJumping = true;
+        this.velocity = JUMP_FORCE;
+    },
+
+    update() {
+        // 점프 상태 확인
+        if (!this.isJumping) return;
+
+        // 속도 갱신
+        const gravity = this.velocity <= 0 ? GRAVITY_FORCE : GRAVITY_FORCE * 2;
+        this.velocity += gravity;
+
+        // 좌표 갱신
+        this.y = Math.min(GROUND, this.y + this.velocity);
+
+        // 착지 판정
+        if (this.y >= GROUND) {
+            this.velocity = 0;
+            this.isJumping = false;
+        }
+    },
+
     draw() {
         ctx.fillStyle = 'green';
         ctx.fillRect(this.x, this.y, this.width, this.height);
@@ -27,7 +54,7 @@ var dino = {
 class Cactus {
     constructor() {
         this.x = 500;
-        this.y = 200;
+        this.y = GROUND;
         this.width = 50;
         this.height = 50;
     }
@@ -40,7 +67,6 @@ class Cactus {
 // 상태 변수 - 데이터 모델
 var timer = 0;
 var cactusArr = [];
-var isJumping = false;
 var animation;
 
 // 게임 루프
@@ -78,23 +104,8 @@ function resolveFrame() {
 
     // ======================= dino ======================= //
 
-    // dino 속도 업데이트
-    if (isJumping) {
-        if (dino.velocity <= 0) {
-            dino.velocity += GRAVITY_FORCE;
-        } else {
-            dino.velocity += GRAVITY_FORCE * 2;
-        }
-    } else {
-        dino.velocity = 0;
-    }
-
-    // dino 좌표 업데이트
-    dino.y = Math.min(200, dino.y + dino.velocity);
-
-    if (dino.y >= 200) {
-        isJumping = false;
-    }
+    // dino 상태 갱신
+    dino.update();
 
     // dino 그리기
     dino.draw();
@@ -117,9 +128,8 @@ function isColliding(dino, cactus) {
 
 // 이벤트 리스너 추가 - 사용자 입력 감지
 document.addEventListener('keydown', function (e) {
-    if (e.code === 'Space' && dino.y === 200) {
-        isJumping = true;
-        dino.velocity = JUMP_FORCE;
+    if (e.code === 'Space') {
+        dino.jump();
     }
 })
 
