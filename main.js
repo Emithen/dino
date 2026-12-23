@@ -121,10 +121,12 @@ resolveFrame();
 
 // 충돌 감지 함수
 function isColliding(dino, cactus) {
-    var xDiff = cactus.x - (dino.x + dino.width);
-    var yDiff = cactus.y - (dino.y + dino.height);
-
-    const res = xDiff < 0 && yDiff < 0;
+    const res =
+        dino.x < cactus.x + cactus.width &&
+        dino.x + dino.width > cactus.x &&
+        dino.y < cactus.y + cactus.height &&
+        dino.y + dino.height > cactus.y
+        ;
 
     return res;
 }
