@@ -2,7 +2,7 @@ const GROUND = 200;
 const GRAVITY_FORCE = 0.4;
 const JUMP_FORCE = -10;
 const CACTUS_VELOCITY = 5;
-const CACTUS_GENERATION_PERIOD = 80;
+const CACTUS_GENERATION_PERIOD = 120;
 
 // canvas 설정 - 상태 변수
 var canvas = document.getElementById('canvas');
